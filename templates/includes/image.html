@@ -1,0 +1,2 @@
+{% load heritage_extras %}{# Shows the record's photo, or the placeholder if there is none. Usage: {% include 'includes/image.html' with obj=state css='card-img-top' vt='state-5' %} #}
+<img src="{{ obj|photo_url }}" alt="{{ obj.name }}" class="{{ css|default:'card-img-top' }} fade-img" loading="{{ loading|default:'lazy' }}" decoding="async"{% if vt %} style="view-transition-name: {{ vt }}"{% endif %}>

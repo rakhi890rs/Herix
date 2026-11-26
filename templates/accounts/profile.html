@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load heritage_extras %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="profile-head">
+            <div class="profile-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+            <div>
+                <h1 class="mb-0">{{ user.get_full_name|default:user.username }}</h1>
+                <p class="mb-0">@{{ user.username }} &middot; Member since {{ user.date_joined|date:"d M Y" }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="info-panel mb-4">
+                <h5>&#128100; Account Details</h5>
+                <table class="table table-sm facts-table mb-3">
+                    <tr><th>Full name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
+                    <tr><th>Username</th><td>{{ user.username }}</td></tr>
+                    <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
+                    <tr><th>Last login</th><td>{{ user.last_login|date:"d M Y, H:i"|default:"-" }}</td></tr>
+                </table>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'profile_edit' %}" class="btn btn-maroon btn-sm">Edit Profile</a>
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-maroon btn-sm">Change Password</a>
+                    <form method="post" action="{% url 'logout' %}" class="d-grid">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-saffron btn-sm">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <h3 class="sub-title">My Reviews</h3>
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    {% with item=review.festival|default:review.monument %}
+                    <a href="{{ item.get_absolute_url }}"><strong>{{ item.name }}</strong></a>
+                    {% endwith %}
+                    <span class="stars small-stars">{{ review.rating|stars }}</span>
+                </div>
+                <p class="mb-1 mt-2">{{ review.comment }}</p>
+                <span class="small text-muted">{{ review.created_at|date:"d M Y" }} &middot;
+                    {% if review.is_approved %}<span class="text-success">Published</span>{% else %}<span class="text-warning">Waiting for admin approval</span>{% endif %}</span>
+            </div>
+            {% empty %}
+            <p class="text-muted">You have not written any reviews yet. Open a <a href="{% url 'festival_list' %}">festival</a> or <a href="{% url 'monument_list' %}">monument</a> page to write one.</p>
+            {% endfor %}
+
+            <h3 class="sub-title mt-5">My Suggestions</h3>
+            {% for suggestion in suggestions %}
+            <div class="review-card">
+                <strong>{{ suggestion.subject }}</strong>
+                <p class="mb-1 mt-1">{{ suggestion.message|truncatewords:40 }}</p>
+                <span class="small text-muted">{{ suggestion.created_at|date:"d M Y" }} &middot;
+                    {% if suggestion.is_reviewed %}Reviewed by admin{% else %}Not reviewed yet{% endif %}</span>
+            </div>
+            {% empty %}
+            <p class="text-muted">No suggestions yet. <a href="{% url 'contact' %}">Share an idea</a> for preserving Indian culture.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

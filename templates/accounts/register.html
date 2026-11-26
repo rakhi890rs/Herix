@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Create an Account{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10">
+                <div class="auth-card">
+                    <div class="row g-0">
+                        <div class="col-lg-5">
+                            <div class="auth-side d-flex flex-column justify-content-center">
+                                <p class="section-eyebrow text-warning mb-1">Join us</p>
+                                <h2 class="mb-3">Become a Heritage Explorer</h2>
+                                <ul class="heritage-list small">
+                                    <li>Your name is filled in for reviews and suggestions</li>
+                                    <li>See all your reviews and suggestions on your profile</li>
+                                    <li>Browsing stays free for everyone, with or without an account</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="auth-form">
+                                <h3 class="sub-title">Create your account</h3>
+                                <form method="post" novalidate>
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ next }}">
+                                    {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+                                    <div class="row">
+                                        <div class="col-md-6">{% include 'accounts/_field.html' with field=form.full_name %}</div>
+                                        <div class="col-md-6">{% include 'accounts/_field.html' with field=form.username %}</div>
+                                    </div>
+                                    {% include 'accounts/_field.html' with field=form.email %}
+                                    <div class="row">
+                                        <div class="col-md-6">{% include 'accounts/_field.html' with field=form.password1 %}</div>
+                                        <div class="col-md-6">{% include 'accounts/_field.html' with field=form.password2 %}</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-saffron btn-lg w-100">Register</button>
+                                </form>
+                                <p class="text-center small mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

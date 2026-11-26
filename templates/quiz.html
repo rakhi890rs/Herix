@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Heritage Quiz{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Heritage Quiz</h1>
+        <p>How well do you know India? Answer all the questions and see your score.</p>
+        {% if best_score %}<span class="badge badge-saffron">Your best score so far: {{ best_score }}</span>{% endif %}
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {% if form.fields %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="quiz-card {% if field.errors %}quiz-card-error{% endif %}">
+                    <p class="quiz-question">{{ field.label }}</p>
+                    <div class="quiz-options">
+                        {% for radio in field %}
+                        <label class="quiz-option">
+                            {{ radio.tag }}
+                            <span class="option-letter">{{ radio.data.value }}</span>
+                            <span>{{ radio.choice_label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% for error in field.errors %}<div class="field-error mt-2">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-saffron btn-lg">Submit Answers</button>
+                    <a href="{% url 'quiz' %}" class="btn btn-outline-maroon btn-lg">New Questions</a>
+                </div>
+            </form>
+            {% else %}
+            <div class="text-center py-5">
+                <h5>No quiz questions available yet.</h5>
+                <p class="text-muted">Run <code>python manage.py load_sample_data</code> or add questions in the admin panel.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

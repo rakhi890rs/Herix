@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ monument.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb heritage-breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'monument_list' %}">Monuments</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ monument.name }}</li>
+            </ol>
+        </nav>
+        <h1>{{ monument.name }}</h1>
+        <p class="mb-0">&#128205; {{ monument.location }}</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            {% include 'includes/image.html' with obj=monument css='img-fluid detail-img' loading='eager' %}
+            {% include 'includes/photo_credit.html' with obj=monument %}
+            <div class="mb-4"></div>
+            <h3 class="sub-title">Historical Description</h3>
+            <p class="lead-text">{{ monument.description|linebreaksbr }}</p>
+        </div>
+        <div class="col-lg-5">
+            <div class="info-panel reveal">
+                <h5>&#128220; Quick Facts</h5>
+                <table class="table table-sm facts-table mb-0">
+                    <tr><th>Location</th><td>{{ monument.location }}</td></tr>
+                    {% if monument.built_by %}<tr><th>Built by</th><td>{{ monument.built_by }}</td></tr>{% endif %}
+                    {% if monument.period %}<tr><th>Period</th><td>{{ monument.period }}</td></tr>{% endif %}
+                    <tr><th>UNESCO Site</th><td>{{ monument.is_unesco_site|yesno:"Yes,No" }}</td></tr>
+                    {% if monument.state %}<tr><th>State</th><td><a href="{{ monument.state.get_absolute_url }}">{{ monument.state.name }}</a></td></tr>{% endif %}
+                </table>
+            </div>
+
+            {% if others %}
+            <div class="info-panel mt-4">
+                <h5>&#127963; More Monuments</h5>
+                <ul class="list-unstyled mb-0">
+                    {% for other in others %}
+                    <li class="mb-2"><a href="{{ other.get_absolute_url }}">{{ other.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% include 'includes/reviews.html' %}
+
+    {% include 'includes/gallery.html' with photos=photos %}
+
+    <div class="mt-5 d-flex flex-wrap gap-2">
+        <a href="{% url 'monument_list' %}" class="btn btn-outline-maroon">&larr; Back to all monuments</a>
+        <a href="{% url 'monument_list' %}" class="btn btn-saffron">Explore more monuments &rarr;</a>
+        <a href="{% url 'india_map' %}" class="btn btn-maroon">&#128506; India Map</a>
+    </div>
+</div>
+{% endblock %}

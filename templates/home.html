@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static heritage_extras %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- ================= 1. HERO ================= -->
+<section class="hero">
+    {% if hero_url %}
+    <div class="hero-bg" style="background-image: url('{{ hero_url }}');" role="img" aria-label="Heritage photograph of India"></div>
+    {% else %}
+    <div class="hero-bg no-photo" aria-hidden="true"></div>
+    {% endif %}
+    <div class="hero-mandala" aria-hidden="true"></div>
+    <div class="container py-5">
+        <div class="hero-animate">
+            <p class="hero-tag">Namaste &middot; नमस्ते &middot; Vanakkam &middot; Sat Sri Akal</p>
+            <h1 class="hero-title">Discover the Incredible<br>Heritage of India</h1>
+            <p class="hero-text">
+                From the snow-clad Himalayas to the sunny shores of Kanyakumari, India is a land of thousands of
+                years of history, hundreds of languages and countless traditions. Explore its states, festivals,
+                monuments, food and art.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a href="{% url 'state_list' %}" class="btn btn-saffron btn-lg">Explore Heritage</a>
+                <a href="#india-map" class="btn btn-outline-light btn-lg">Explore India Map</a>
+            </div>
+        </div>
+    </div>
+    {% if hero_credit %}<small class="hero-credit">{{ hero_credit }}</small>{% endif %}
+    <a href="#india-map" class="scroll-cue" aria-label="Scroll to the map">&#8964;</a>
+</section>
+
+<!-- ================= 2. INTERACTIVE INDIA MAP ================= -->
+<section class="section map-section" id="india-map">
+    <div class="container">
+        <p class="section-eyebrow text-center mb-1">Interactive</p>
+        <h2 class="section-title">Explore India on the Map</h2>
+        <p class="section-subtitle">Click any of the 28 states and 8 union territories to discover its culture and history</p>
+        {% include 'includes/map_section.html' with map_id='home' %}
+    </div>
+</section>
+
+<!-- ================= 3. EXPLORE STATES ================= -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Explore Indian States</h2>
+        <p class="section-subtitle">Every state is a world of its own</p>
+        <div class="row g-4">
+            {% for state in explore_states %}
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="card heritage-card h-100">
+                    <div class="card-img-wrap">
+                        {% with vt_name='state-'|add:state.slug %}
+                        {% include 'includes/image.html' with obj=state vt=vt_name %}
+                        {% endwith %}
+                        <span class="card-img-overlay-label">{{ state.get_state_type_display }}</span>
+                    </div>
+                    <div class="card-body">
+                        <h4 class="card-title">{{ state.name }}</h4>
+                        <p class="card-text small">{{ state.description|truncatewords:22 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <a href="{{ state.get_absolute_url }}" class="btn btn-sm btn-maroon">Explore {{ state.name }} &rarr;</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center">No states yet. Run <code>python manage.py load_sample_data</code>.</p>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4"><a href="{% url 'state_list' %}" class="btn btn-outline-maroon">See all 36 States &amp; UTs</a></div>
+    </div>
+</section>
+
+<!-- ================= 4. FAMOUS MONUMENTS ================= -->
+<section class="section section-alt">
+    <div class="container">
+        <h2 class="section-title">Famous Monuments</h2>
+        <p class="section-subtitle">Timeless wonders built in stone</p>
+        <div class="row g-4">
+            {% for monument in monuments %}
+            <div class="col-sm-6 col-lg-3 reveal">
+                <a href="{{ monument.get_absolute_url }}" class="card heritage-card h-100 text-decoration-none">
+                    <div class="card-img-wrap">
+                        {% include 'includes/image.html' with obj=monument %}
+                        {% if monument.is_unesco_site %}<span class="card-img-overlay-label">UNESCO</span>{% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ monument.name }}</h5>
+                        <p class="card-text small text-muted mb-0">&#128205; {{ monument.location }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4"><a href="{% url 'monument_list' %}" class="btn btn-outline-maroon">View All Monuments</a></div>
+    </div>
+</section>
+
+<!-- ================= 5. FESTIVALS ================= -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Festivals of India</h2>
+        <p class="section-subtitle">Celebrations that light up every corner of the country</p>
+        <div class="row g-4">
+            {% for festival in featured_festivals %}
+            <div class="col-sm-6 col-lg-3 reveal">
+                <div class="card heritage-card h-100">
+                    <div class="card-img-wrap">{% include 'includes/image.html' with obj=festival %}</div>
+                    <div class="card-body">
+                        <span class="badge badge-saffron mb-2">{{ festival.month|default:"Festival" }}</span>
+                        <h5 class="card-title">{{ festival.name }}</h5>
+                        <p class="card-text small">{{ festival.description|truncatewords:18 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <a href="{{ festival.get_absolute_url }}" class="btn btn-sm btn-maroon">Read More</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4"><a href="{% url 'festival_list' %}" class="btn btn-outline-maroon">See All Festivals</a></div>
+    </div>
+</section>
+
+<!-- ================= 6. INDIAN CUISINE ================= -->
+<section class="section section-alt">
+    <div class="container">
+        <h2 class="section-title">Indian Cuisine</h2>
+        <p class="section-subtitle">Traditional flavours from different states</p>
+        <div class="row g-4">
+            {% for food in foods %}
+            <div class="col-sm-6 col-lg-3 reveal">
+                <a href="{{ food.get_absolute_url }}" class="card heritage-card h-100 text-decoration-none">
+                    <div class="card-img-wrap">{% include 'includes/image.html' with obj=food %}</div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h5 class="card-title mb-0">{{ food.name }}</h5>
+                            <span class="food-mark {% if food.is_vegetarian %}veg{% else %}nonveg{% endif %}" title="{{ food.is_vegetarian|yesno:'Vegetarian,Non-vegetarian' }}"></span>
+                        </div>
+                        <p class="card-text small text-muted mb-0">&#128205; {{ food.origin }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4"><a href="{% url 'food_list' %}" class="btn btn-outline-maroon">Taste More Dishes</a></div>
+    </div>
+</section>
+
+<!-- ================= 7. ART, DANCE & CULTURE ================= -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Art, Dance &amp; Culture</h2>
+        <p class="section-subtitle">Traditions passed down through generations</p>
+        <div class="row g-4">
+            {% for item in art_forms %}
+            <div class="col-sm-6 col-lg-3 reveal">
+                <a href="{{ item.get_absolute_url }}" class="card heritage-card h-100 text-decoration-none">
+                    <div class="card-img-wrap">
+                        {% include 'includes/image.html' with obj=item %}
+                        <span class="card-img-overlay-label">{{ item.category }}</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.name }}</h5>
+                        <p class="card-text small text-muted mb-1">{{ item.state.name|default:"Across India" }}</p>
+                        <p class="card-text small">{{ item.description|truncatewords:14 }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4"><a href="{% url 'art_list' %}" class="btn btn-outline-maroon">Explore Art &amp; Dance</a></div>
+    </div>
+</section>
+
+<!-- ================= 8. HERITAGE STATISTICS ================= -->
+<section class="stats-band py-5">
+    <div class="container">
+        <h2 class="section-title text-white mb-4">Heritage at a Glance</h2>
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-4 col-lg reveal"><div class="stat-box"><span class="stat-number" data-count="{{ states_total }}">{{ states_total }}</span><span class="stat-label">States</span></div></div>
+            <div class="col-6 col-md-4 col-lg reveal"><div class="stat-box"><span class="stat-number" data-count="{{ uts_total }}">{{ uts_total }}</span><span class="stat-label">Union Territories</span></div></div>
+            <div class="col-6 col-md-4 col-lg reveal"><div class="stat-box"><span class="stat-number" data-count="{{ monument_count }}">{{ monument_count }}</span><span class="stat-label">Monuments in our database</span></div></div>
+            <div class="col-6 col-md-6 col-lg reveal"><div class="stat-box"><span class="stat-number" data-count="{{ festival_count }}">{{ festival_count }}</span><span class="stat-label">Festivals in our database</span></div></div>
+            <div class="col-12 col-md-6 col-lg reveal"><div class="stat-box"><span class="stat-number" data-count="{{ culture_count }}">{{ culture_count }}</span><span class="stat-label">Art, dance &amp; food records</span></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= QUIZ BANNER ================= -->
+{% if quiz_count %}
+<section class="container py-5">
+    <div class="quiz-banner reveal reveal-zoom">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <h3 class="mb-1 text-white">&#129504; Test your Heritage Knowledge</h3>
+                <p class="mb-0">Take a quick 5-question quiz from our bank of {{ quiz_count }} questions.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'quiz' %}" class="btn btn-gold btn-lg">Start the Quiz</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ================= CALL TO ACTION ================= -->
+<section class="cta py-5">
+    <div class="container text-center reveal">
+        <h3 class="mb-3 text-white">Have an idea to preserve Indian culture?</h3>
+        <p class="mb-4">Share your suggestion with us. Every small step helps keep our traditions alive.</p>
+        <a href="{% url 'contact' %}" class="btn btn-light btn-lg">Share a Suggestion</a>
+        {% if not user.is_authenticated %}<a href="{% url 'register' %}" class="btn btn-gold btn-lg ms-sm-2 mt-2 mt-sm-0">Join the Community</a>{% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/india_map.js' %}"></script>{% endblock %}

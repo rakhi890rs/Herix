@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Traditional Indian Food{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Traditional Indian Food</h1>
+        <p>A journey of flavours &ndash; every region has its own taste of home.</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <form method="get" class="row g-2 filter-bar mb-4">
+        <div class="col-md-6">
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search dishes or states...">
+        </div>
+        <div class="col-md-4">
+            <select name="type" class="form-select">
+                <option value="">All dishes</option>
+                <option value="veg" {% if food_type == 'veg' %}selected{% endif %}>Vegetarian</option>
+                <option value="nonveg" {% if food_type == 'nonveg' %}selected{% endif %}>Non-vegetarian</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-maroon">Filter</button>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        {% for food in page_obj %}
+        <div class="col-sm-6 col-lg-4 reveal">
+            <div class="card heritage-card h-100">
+                <div class="card-img-wrap">{% include 'includes/image.html' with obj=food %}</div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0">{{ food.name }}</h5>
+                        <span class="food-mark {% if food.is_vegetarian %}veg{% else %}nonveg{% endif %}"
+                              title="{% if food.is_vegetarian %}Vegetarian{% else %}Non-vegetarian{% endif %}"></span>
+                    </div>
+                    <p class="small text-muted mb-2">&#128205; Origin:
+                        {% if food.state %}<a href="{{ food.state.get_absolute_url }}">{{ food.state.name }}</a>{% else %}{{ food.origin }}{% endif %}
+                    </p>
+                    <p class="card-text small">{{ food.description|truncatewords:22 }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <a href="{{ food.get_absolute_url }}" class="btn btn-sm btn-maroon">View Dish</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h5>No dishes found.</h5>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

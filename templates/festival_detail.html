@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ festival.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb heritage-breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'festival_list' %}">Festivals</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ festival.name }}</li>
+            </ol>
+        </nav>
+        <h1>{{ festival.name }}</h1>
+        {% if festival.month %}<p class="mb-0">Celebrated in {{ festival.month }}</p>{% endif %}
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            {% include 'includes/image.html' with obj=festival css='img-fluid detail-img' loading='eager' %}
+            {% include 'includes/photo_credit.html' with obj=festival %}
+            <div class="mb-4"></div>
+            <h3 class="sub-title">About the Festival</h3>
+            <p class="lead-text">{{ festival.description|linebreaksbr }}</p>
+
+            <h3 class="sub-title mt-4">Cultural Significance</h3>
+            <p class="lead-text">{{ festival.cultural_significance|linebreaksbr }}</p>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="info-panel mb-4 reveal">
+                <h5>&#128205; Where it is celebrated</h5>
+                <p class="mb-2">{{ festival.region }}</p>
+                {% if festival.state %}
+                <a href="{{ festival.state.get_absolute_url }}" class="btn btn-sm btn-maroon">Explore {{ festival.state.name }}</a>
+                {% endif %}
+            </div>
+            {% if festival.month %}
+            <div class="info-panel mb-4 reveal">
+                <h5>&#128197; Time of Year</h5>
+                <p class="mb-0">{{ festival.month }}</p>
+            </div>
+            {% endif %}
+
+            {% if other_festivals %}
+            <div class="info-panel reveal">
+                <h5>&#127881; More Festivals</h5>
+                <ul class="list-unstyled mb-0">
+                    {% for other in other_festivals %}
+                    <li class="mb-2"><a href="{{ other.get_absolute_url }}">{{ other.name }}</a>
+                        <span class="small text-muted">&middot; {{ other.month }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% include 'includes/reviews.html' %}
+
+    {% include 'includes/gallery.html' with photos=photos %}
+
+    <div class="mt-5 d-flex flex-wrap gap-2">
+        <a href="{% url 'festival_list' %}" class="btn btn-outline-maroon">&larr; Back to all festivals</a>
+        <a href="{% url 'festival_list' %}" class="btn btn-saffron">Explore more festivals &rarr;</a>
+        <a href="{% url 'india_map' %}" class="btn btn-maroon">&#128506; India Map</a>
+    </div>
+</div>
+{% endblock %}

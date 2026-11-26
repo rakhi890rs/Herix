@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ state.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb heritage-breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'state_list' %}">States &amp; UTs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ state.name }}</li>
+            </ol>
+        </nav>
+        <span class="badge badge-gold mb-2">{{ state.get_state_type_display }}</span>
+        <h1>{{ state.name }}</h1>
+        <p class="mb-0">{{ state.get_region_display }}{% if state.capital %} &middot; Capital: {{ state.capital }}{% endif %}</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            {% with vt_name='state-'|add:state.slug %}
+            {% include 'includes/image.html' with obj=state css='img-fluid detail-img' vt=vt_name loading='eager' %}
+            {% endwith %}
+            {% include 'includes/photo_credit.html' with obj=state %}
+
+            <h3 class="sub-title mt-4">About {{ state.name }}</h3>
+            <p class="lead-text">{{ state.description|linebreaksbr }}</p>
+
+            {% if state.location %}
+            <h3 class="sub-title mt-4">Geographical Location</h3>
+            <p class="lead-text">{{ state.location }}</p>
+            {% endif %}
+
+            {% if state.history %}
+            <h3 class="sub-title mt-4">History</h3>
+            <p class="lead-text">{{ state.history|linebreaksbr }}</p>
+            {% endif %}
+
+            {% if state.culture %}
+            <h3 class="sub-title mt-4">Cultural Identity</h3>
+            <p class="lead-text">{{ state.culture|linebreaksbr }}</p>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="info-panel mb-4 reveal">
+                <h5>&#127917; Famous Traditions</h5>
+                <ul class="heritage-list">
+                    {% for tradition in state.tradition_list %}<li>{{ tradition }}</li>{% endfor %}
+                </ul>
+            </div>
+            <div class="info-panel mb-4 reveal">
+                <h5>&#127881; Popular Festivals</h5>
+                <div>{% for fest in state.festival_list %}<span class="chip chip-maroon">{{ fest }}</span>{% endfor %}</div>
+            </div>
+            <div class="info-panel mb-4 reveal">
+                <h5>&#127835; Traditional Food</h5>
+                <div>{% for food in state.food_list %}<span class="chip chip-saffron">{{ food }}</span>{% endfor %}</div>
+            </div>
+            {% if state.dance_forms %}
+            <div class="info-panel mb-4 reveal">
+                <h5>&#128131; Dance Forms</h5>
+                <div>{% for dance in state.dance_list %}<span class="chip chip-maroon">{{ dance }}</span>{% endfor %}</div>
+            </div>
+            {% endif %}
+            {% if state.art_forms %}
+            <div class="info-panel mb-4 reveal">
+                <h5>&#127912; Art &amp; Handicrafts</h5>
+                <div>{% for art in state.art_list %}<span class="chip chip-saffron">{{ art }}</span>{% endfor %}</div>
+            </div>
+            {% endif %}
+            {% if state.attractions %}
+            <div class="info-panel mb-4 reveal">
+                <h5>&#127963; Famous Places to Visit</h5>
+                <ul class="heritage-list">
+                    {% for place in state.attraction_list %}<li>{{ place }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <a href="{% url 'india_map' %}#state={{ state.slug }}" class="btn btn-maroon w-100">&#128506; Show {{ state.name }} on the India map</a>
+        </div>
+    </div>
+
+    <!-- Related records from other tables (ForeignKey relationships) -->
+    {% if monuments %}
+    <h3 class="sub-title mt-5">Monuments of {{ state.name }}</h3>
+    <div class="row g-4">
+        {% for monument in monuments %}
+        <div class="col-sm-6 col-lg-4 reveal">
+            <a href="{{ monument.get_absolute_url }}" class="card heritage-card h-100 text-decoration-none">
+                <div class="card-img-wrap">{% include 'includes/image.html' with obj=monument %}</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ monument.name }}</h5>
+                    <p class="card-text small text-muted">{{ monument.location }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if festivals %}
+    <h3 class="sub-title mt-5">Festivals of {{ state.name }}</h3>
+    <div class="row g-4">
+        {% for festival in festivals %}
+        <div class="col-sm-6 col-lg-4 reveal">
+            <a href="{{ festival.get_absolute_url }}" class="card heritage-card h-100 text-decoration-none">
+                <div class="card-img-wrap">{% include 'includes/image.html' with obj=festival %}</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ festival.name }}</h5>
+                    <p class="card-text small text-muted">{{ festival.month }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if cultural_items %}
+    <h3 class="sub-title mt-5">Art, Dance &amp; Crafts</h3>
+    <div class="row g-4">
+        {% for item in cultural_items %}
+        <div class="col-sm-6 col-lg-4 reveal">
+            <a href="{{ item.get_absolute_url }}" class="card heritage-card h-100 text-decoration-none">
+                <div class="card-img-wrap">{% include 'includes/image.html' with obj=item %}</div>
+                <div class="card-body">
+                    <span class="badge badge-green mb-2">{{ item.category }}</span>
+                    <h5 class="card-title">{{ item.name }}</h5>
+                    <p class="card-text small">{{ item.description|truncatewords:20 }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if foods %}
+    <h3 class="sub-title mt-5">Traditional Dishes</h3>
+    <div class="row g-4">
+        {% for food in foods %}
+        <div class="col-sm-6 col-lg-4 reveal">
+            <a href="{{ food.get_absolute_url }}" class="card heritage-card h-100 text-decoration-none">
+                <div class="card-img-wrap">{% include 'includes/image.html' with obj=food %}</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ food.name }}</h5>
+                    <p class="card-text small">{{ food.description|truncatewords:18 }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% include 'includes/gallery.html' with photos=photos %}
+
+    {% if nearby %}
+    <section class="mt-5 reveal">
+        <h3 class="sub-title">More from {{ state.get_region_display }}</h3>
+        <div class="row g-3">
+            {% for other in nearby %}
+            <div class="col-6 col-md-3">
+                <a href="{{ other.get_absolute_url }}" class="mini-tile">
+                    {% include 'includes/image.html' with obj=other css='img-fluid' %}
+                    <span>{{ other.name }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="mt-5 d-flex flex-wrap gap-2">
+        <a href="{% url 'state_list' %}" class="btn btn-outline-maroon">&larr; Back to all states</a>
+        <a href="{% url 'india_map' %}" class="btn btn-saffron">Explore more on the map</a>
+    </div>
+</div>
+{% endblock %}

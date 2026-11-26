@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Simple diya (oil lamp) logo for Bharat Heritage Hub -->
+  <circle cx="32" cy="32" r="30" fill="#800020"/>
+  <circle cx="32" cy="32" r="26" fill="none" stroke="#F4C430" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <path d="M32 12 C38 20 38 26 32 30 C26 26 26 20 32 12 Z" fill="#FF9933"/>
+  <path d="M32 18 C35 22 35 25 32 27 C29 25 29 22 32 18 Z" fill="#FFE08A"/>
+  <path d="M14 34 H50 C48 44 41 50 32 50 C23 50 16 44 14 34 Z" fill="#F4C430"/>
+  <path d="M18 38 H46" stroke="#800020" stroke-width="1.5"/>
+  <path d="M22 43 H42" stroke="#138808" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Indian States{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Explore Indian States &amp; Union Territories</h1>
+        <p>All 28 states and 8 union territories &ndash; discover their traditions, food and festivals.
+           <a class="text-white fw-semibold" href="{% url 'india_map' %}">Open the India map &rarr;</a></p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <!-- Search and filter form (GET request) -->
+    <form method="get" class="row g-2 filter-bar mb-4">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by state, food, festival or tradition...">
+        </div>
+        <div class="col-md-2">
+            <select name="type" class="form-select" aria-label="State or union territory">
+                <option value="">States &amp; UTs</option>
+                <option value="State" {% if state_type == 'State' %}selected{% endif %}>States only</option>
+                <option value="UT" {% if state_type == 'UT' %}selected{% endif %}>Union Territories</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="region" class="form-select">
+                <option value="">All regions</option>
+                {% for value, label in regions %}
+                <option value="{{ value }}" {% if region == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-maroon">Search</button>
+        </div>
+    </form>
+
+    {% if query or region or state_type %}
+    <p class="text-muted">
+        Found {{ page_obj.paginator.count }} state{{ page_obj.paginator.count|pluralize }}
+        {% if query %}for "<strong>{{ query }}</strong>"{% endif %}
+        &middot; <a href="{% url 'state_list' %}">Clear filters</a>
+    </p>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for state in page_obj %}
+        <div class="col-md-6 col-lg-4 reveal">
+            <div class="card heritage-card h-100">
+                <div class="card-img-wrap">
+                    {% with vt_name='state-'|add:state.slug %}{% include 'includes/image.html' with obj=state vt=vt_name %}{% endwith %}
+                    <span class="card-img-overlay-label">{{ state.get_state_type_display }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h4 class="card-title mb-0">{{ state.name }}</h4>
+                        <span class="badge badge-green">{{ state.get_region_display }}</span>
+                    </div>
+                    {% if state.capital %}<p class="small text-muted mb-2">Capital: {{ state.capital }}</p>{% endif %}
+                    <p class="card-text small">{{ state.description|truncatewords:22 }}</p>
+
+                    <p class="info-label">Famous Traditions</p>
+                    <div class="mb-2">
+                        {% for tradition in state.tradition_list|slice:":3" %}
+                        <span class="chip">{{ tradition }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <p class="info-label">Famous Food</p>
+                    <div class="mb-2">
+                        {% for food in state.food_list|slice:":3" %}
+                        <span class="chip chip-saffron">{{ food }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <p class="info-label">Popular Festivals</p>
+                    <div>
+                        {% for fest in state.festival_list|slice:":3" %}
+                        <span class="chip chip-maroon">{{ fest }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <a href="{{ state.get_absolute_url }}" class="btn btn-maroon w-100">Explore {{ state.name }}</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h5>No states found.</h5>
+            <p class="text-muted">Try a different search term.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

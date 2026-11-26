@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9">
+                <div class="auth-card">
+                    <div class="row g-0">
+                        <div class="col-lg-5">
+                            <div class="auth-side d-flex flex-column justify-content-center">
+                                <p class="section-eyebrow text-warning mb-1">Welcome back</p>
+                                <h2 class="mb-3">Namaste!</h2>
+                                <p class="small mb-0">Log in with your username or your email address to continue exploring the heritage of India.</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="auth-form">
+                                <h3 class="sub-title">Login</h3>
+                                <form method="post" novalidate>
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ next }}">
+                                    {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+                                    {% include 'accounts/_field.html' with field=form.username %}
+                                    {% include 'accounts/_field.html' with field=form.password %}
+                                    <button type="submit" class="btn btn-saffron btn-lg w-100">Login</button>
+                                </form>
+                                <p class="text-center small mt-3 mb-0">New here? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

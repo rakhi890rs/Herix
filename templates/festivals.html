@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Festivals of India{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Festivals of India</h1>
+        <p>In India, there is a festival for every season and a celebration for every reason.</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <form method="get" class="row g-2 filter-bar mb-4">
+        <div class="col-md-10">
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search festivals by name, state, region or month...">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-maroon">Search</button>
+        </div>
+    </form>
+
+    {% if query %}
+    <p class="text-muted">
+        Found {{ page_obj.paginator.count }} festival{{ page_obj.paginator.count|pluralize }} for "<strong>{{ query }}</strong>"
+        &middot; <a href="{% url 'festival_list' %}">Show all</a>
+    </p>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for festival in page_obj %}
+        <div class="col-md-6 col-lg-4 reveal">
+            <div class="card heritage-card h-100">
+                <div class="card-img-wrap">{% include 'includes/image.html' with obj=festival %}</div>
+                <div class="card-body">
+                    {% if festival.month %}<span class="badge badge-saffron mb-2">{{ festival.month }}</span>{% endif %}
+                    <h4 class="card-title">{{ festival.name }}</h4>
+                    <p class="small text-muted mb-2">&#128205;
+                        {% if festival.state %}
+                            <a href="{{ festival.state.get_absolute_url }}">{{ festival.state.name }}</a>
+                        {% else %}
+                            {{ festival.region }}
+                        {% endif %}
+                    </p>
+                    <p class="card-text small">{{ festival.description|truncatewords:22 }}</p>
+                    <p class="info-label">Cultural Significance</p>
+                    <p class="card-text small">{{ festival.cultural_significance|truncatewords:16 }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <a href="{{ festival.get_absolute_url }}" class="btn btn-maroon w-100">Read More</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h5>No festivals found.</h5>
+            <p class="text-muted">Try searching for "Diwali", "Kerala" or "October".</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

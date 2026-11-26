@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Result{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Your Quiz Result</h1>
+        <p>{{ remark }}</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="score-box text-center mb-4">
+                <span class="score-number">{{ score }} / {{ total }}</span>
+                <div class="progress score-progress my-3" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: {{ percent }}%">{{ percent }}%</div>
+                </div>
+                <p class="mb-0 text-muted">Best score in this session: <strong>{{ best_score }} / {{ total }}</strong></p>
+            </div>
+
+            <h3 class="sub-title">Answers Explained</h3>
+            {% for row in rows %}
+            <div class="quiz-card {% if row.is_correct %}quiz-correct{% else %}quiz-wrong{% endif %}">
+                <p class="quiz-question">{{ forloop.counter }}. {{ row.question.question }}</p>
+                {% if row.is_correct %}
+                    <p class="mb-1">&#9989; Your answer: <strong>{{ row.chosen_text }}</strong></p>
+                {% else %}
+                    <p class="mb-1">&#10060; Your answer: {{ row.chosen_text|default:"(not answered)" }}</p>
+                    <p class="mb-1">&#9989; Correct answer: <strong>{{ row.correct_text }}</strong></p>
+                {% endif %}
+                {% if row.question.explanation %}
+                <p class="small text-muted mb-0">{{ row.question.explanation }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2 flex-wrap mt-4">
+                <a href="{% url 'quiz' %}" class="btn btn-saffron btn-lg">Play Again</a>
+                <a href="{% url 'state_list' %}" class="btn btn-outline-maroon btn-lg">Explore States</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

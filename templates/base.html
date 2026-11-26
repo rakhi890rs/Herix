@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Bharat Heritage Hub{% endblock %} | Bharat Heritage Hub</title>
+    <meta name="description" content="Explore the rich cultural heritage and traditions of India: an interactive map, states, festivals, monuments, food, art and dance.">
+    <meta name="theme-color" content="#1F4E3D">
+    <link rel="icon" href="{% static 'images/logo.svg' %}" type="image/svg+xml">
+
+    <!-- Bootstrap 5 (layout + navbar/dropdown behaviour) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Our own stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-gold" href="#main-content">Skip to content</a>
+
+<!-- ================= NAVBAR ================= -->
+{% with url_name=request.resolver_match.url_name %}
+<nav class="navbar navbar-expand-xl navbar-dark heritage-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+            <img src="{% static 'images/logo.svg' %}" alt="" width="42" height="42" class="me-2 brand-logo">
+            <span>Bharat <span class="brand-accent">Heritage</span> Hub</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto mb-2 mb-xl-0 align-items-xl-center">
+                <li class="nav-item"><a class="nav-link {% if url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link {% if url_name == 'india_map' %}active{% endif %}" href="{% url 'india_map' %}">India Map</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if url_name in 'state_list state_detail festival_list festival_detail monument_list monument_detail art_list culture_detail food_list food_detail' %}active{% endif %}"
+                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Explore</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item {% if url_name == 'state_list' or url_name == 'state_detail' %}active{% endif %}" href="{% url 'state_list' %}">&#127759; States &amp; UTs</a></li>
+                        <li><a class="dropdown-item {% if url_name == 'festival_list' or url_name == 'festival_detail' %}active{% endif %}" href="{% url 'festival_list' %}">&#127881; Festivals</a></li>
+                        <li><a class="dropdown-item {% if url_name == 'monument_list' or url_name == 'monument_detail' %}active{% endif %}" href="{% url 'monument_list' %}">&#127963; Monuments</a></li>
+                        <li><a class="dropdown-item {% if url_name == 'art_list' or url_name == 'culture_detail' %}active{% endif %}" href="{% url 'art_list' %}">&#128131; Art &amp; Dance</a></li>
+                        <li><a class="dropdown-item {% if url_name == 'food_list' or url_name == 'food_detail' %}active{% endif %}" href="{% url 'food_list' %}">&#127835; Food</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link {% if url_name == 'quiz' or url_name == 'quiz_result' %}active{% endif %}" href="{% url 'quiz' %}">Quiz</a></li>
+                <li class="nav-item"><a class="nav-link {% if url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">About</a></li>
+                <li class="nav-item"><a class="nav-link {% if url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">Contact</a></li>
+            </ul>
+            <form class="d-flex ms-xl-3 nav-search" action="{% url 'search' %}" method="get" role="search">
+                <input class="form-control form-control-sm" type="search" name="q" placeholder="Search heritage..."
+                       aria-label="Search" value="{{ request.GET.q|default:'' }}">
+                <button class="btn btn-sm btn-saffron ms-2" type="submit">Search</button>
+            </form>
+
+            <!-- Login / user menu -->
+            <div class="ms-xl-3 mt-2 mt-xl-0 d-flex gap-2 align-items-center">
+                {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-light dropdown-toggle user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="user-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                        <span>{{ user.first_name|default:user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}">&#128100; My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'profile_edit' %}">&#9998; Edit Profile</a></li>
+                        {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}">&#9881; Admin Panel</a></li>{% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <!-- Logout uses POST + CSRF token (secure) -->
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">&#128682; Logout</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <a class="btn btn-sm btn-outline-light" href="{% url 'login' %}">Login</a>
+                <a class="btn btn-sm btn-gold" href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+{% endwith %}
+
+<!-- ================= MESSAGES ================= -->
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ================= PAGE CONTENT ================= -->
+<main id="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="heritage-footer mt-5">
+    <div class="footer-border"></div>
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <h5 class="footer-title">About Us</h5>
+                <p class="small mb-2">
+                    Bharat Heritage Hub is a student innovation project that showcases and helps preserve the
+                    incredible cultural heritage, traditions and diversity of India.
+                </p>
+                <a class="small" href="{% url 'about' %}">Read more about the project &rarr;</a>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <h6 class="footer-title">Explore Heritage</h6>
+                <ul class="list-unstyled small">
+                    <li><a href="{% url 'india_map' %}">Interactive India Map</a></li>
+                    <li><a href="{% url 'state_list' %}">States &amp; UTs</a></li>
+                    <li><a href="{% url 'festival_list' %}">Festivals</a></li>
+                    <li><a href="{% url 'monument_list' %}">Monuments</a></li>
+                    <li><a href="{% url 'art_list' %}">Art &amp; Dance</a></li>
+                    <li><a href="{% url 'food_list' %}">Traditional Food</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <h6 class="footer-title">Popular States</h6>
+                <ul class="list-unstyled small">
+                    {% for st in footer_states %}
+                    <li><a href="{{ st.get_absolute_url }}">{{ st.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <h6 class="footer-title">Contact</h6>
+                <ul class="list-unstyled small">
+                    <li><a href="{% url 'contact' %}">Send a Suggestion</a></li>
+                    <li><a href="{% url 'quiz' %}">Heritage Quiz</a></li>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'profile' %}">My Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'register' %}">Create an Account</a></li>
+                    <li><a href="{% url 'login' %}">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <h6 class="footer-title">Useful Links</h6>
+                <ul class="list-unstyled small">
+                    <li><a href="https://www.indiaculture.gov.in/" target="_blank" rel="noopener">Ministry of Culture</a></li>
+                    <li><a href="https://asi.nic.in/" target="_blank" rel="noopener">Archaeological Survey of India</a></li>
+                    <li><a href="https://whc.unesco.org/en/statesparties/in" target="_blank" rel="noopener">UNESCO Sites in India</a></li>
+                    <li><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a></li>
+                    <li><a href="{% url 'admin:index' %}">Admin Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="footer-hr">
+        <p class="text-center small mb-0">
+            &copy; {% now "Y" %} Bharat Heritage Hub &middot; Built with Django &middot; Photographs from Wikimedia Commons contributors (credited under each image) &middot; Vasudhaiva Kutumbakam
+        </p>
+    </div>
+</footer>
+
+<!-- ================= BACK TO TOP ================= -->
+<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+<!-- ================= HERITAGE ASSISTANT CHATBOT ================= -->
+<div id="chatbot" data-endpoint="{% url 'chatbot_api' %}"
+     data-suggestions='["Tell me about Rajasthan","What is the history of the Taj Mahal?","Which festival is celebrated in Punjab?","What is the traditional food of Kerala?","Tell me about Kathak","Which monuments should I visit in Delhi?"]'>
+    {% csrf_token %}
+    <button type="button" id="chatbot-toggle" class="chatbot-toggle" aria-controls="chatbot-window" aria-expanded="false"
+            aria-label="Open Heritage Assistant chat">&#128172;</button>
+    <section id="chatbot-window" class="chatbot-window" aria-hidden="true" aria-label="Heritage Assistant chat">
+        <header class="chatbot-header">
+            <span class="bot-avatar" aria-hidden="true">&#129332;</span>
+            <div>
+                <h6>Heritage Assistant</h6>
+                <small>Your Indian Culture Guide</small>
+            </div>
+            <div class="chat-actions">
+                <button type="button" id="chatbot-clear" class="chat-icon-btn" title="Clear chat">Clear</button>
+                <button type="button" id="chatbot-close" class="chat-icon-btn" aria-label="Close chat">&times;</button>
+            </div>
+        </header>
+        <div id="chatbot-messages" class="chatbot-messages" role="log" aria-live="polite"></div>
+        <form id="chatbot-form" class="chatbot-form" autocomplete="off">
+            <label for="chatbot-input" class="visually-hidden">Your question</label>
+            <input id="chatbot-input" type="text" maxlength="300" placeholder="Ask about Indian heritage...">
+            <button type="submit" aria-label="Send">&#10148;</button>
+        </form>
+    </section>
+</div>
+
+<!-- Bootstrap's bundle: mobile menu, dropdowns and closing alerts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/chatbot.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

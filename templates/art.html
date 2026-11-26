@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Traditional Art and Dance{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Traditional Art &amp; Dance</h1>
+        <p>Classical and folk dances, paintings, music and handicrafts of India.</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <!-- Category filter buttons -->
+    <div class="text-center mb-4 category-pills">
+        <a href="{% url 'art_list' %}" class="btn btn-sm {% if not category %}btn-maroon{% else %}btn-outline-maroon{% endif %}">All</a>
+        {% for value, label in categories %}
+        <a href="?category={{ value }}" class="btn btn-sm {% if category == value %}btn-maroon{% else %}btn-outline-maroon{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <form method="get" class="row g-2 filter-bar mb-4">
+        <input type="hidden" name="category" value="{{ category }}">
+        <div class="col-md-10">
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search art forms, dances or states...">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-maroon">Search</button>
+        </div>
+    </form>
+
+    {% if query or category %}
+    <p class="text-muted">
+        Found {{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }}
+        {% if category %}in <strong>{{ category }}</strong>{% endif %}
+        {% if query %}for "<strong>{{ query }}</strong>"{% endif %}
+        &middot; <a href="{% url 'art_list' %}">Clear</a>
+    </p>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for item in page_obj %}
+        <div class="col-md-6 col-lg-4 reveal">
+            <div class="card heritage-card h-100">
+                <div class="card-img-wrap">{% include 'includes/image.html' with obj=item %}</div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge {% if item.category == 'Dance' %}badge-maroon{% elif item.category == 'Art' %}badge-saffron{% else %}badge-green{% endif %}">{{ item.category }}</span>
+                        <span class="small text-muted">
+                            {% if item.state %}<a href="{{ item.state.get_absolute_url }}">{{ item.state.name }}</a>{% else %}Across India{% endif %}
+                        </span>
+                    </div>
+                    <h4 class="card-title">{{ item.name }}</h4>
+                    <p class="card-text small">{{ item.description|truncatewords:24 }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <a href="{{ item.get_absolute_url }}" class="btn btn-sm btn-maroon">Learn More</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h5>No art forms found.</h5>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}About the Project{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>About Bharat Heritage Hub</h1>
+        <p>A student innovation to showcase and preserve the cultural heritage of India.</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-5 align-items-start">
+        <div class="col-lg-7">
+            <h3 class="sub-title">Our Idea</h3>
+            <p class="lead-text">
+                India's traditions are spread across thousands of years and hundreds of regions.
+                Bharat Heritage Hub brings states, festivals, art forms, food and monuments together
+                in one place, links them to each other, and makes them easy to search and explore,
+                so that students can discover cultures beyond their own.
+            </p>
+
+            <h3 class="sub-title mt-4">What You Can Do Here</h3>
+            <ul class="heritage-list">
+                <li>Explore all 28 states and 8 union territories on an interactive map of India</li>
+                <li>Ask the Heritage Assistant chatbot questions about Indian culture</li>
+                <li>Create an account to keep track of your reviews and suggestions</li>
+                <li>Read about festivals and their cultural significance</li>
+                <li>Discover classical and folk dances, paintings, music and crafts</li>
+                <li>Learn about traditional dishes and historical monuments</li>
+                <li>Rate and review festivals and monuments</li>
+                <li>Test your knowledge with the Heritage Quiz</li>
+                <li>Share your ideas for preserving Indian culture</li>
+            </ul>
+
+            <h3 class="sub-title mt-4">Built With</h3>
+            <div>
+                <span class="chip chip-maroon">Python</span>
+                <span class="chip chip-maroon">Django</span>
+                <span class="chip chip-maroon">Django Templates</span>
+                <span class="chip chip-saffron">HTML5</span>
+                <span class="chip chip-saffron">CSS3</span>
+                <span class="chip chip-saffron">Bootstrap 5</span>
+                <span class="chip">SQLite</span>
+                <span class="chip">JavaScript (no frameworks)</span>
+                <span class="chip">SVG map</span>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="info-panel mb-4">
+                <h5>&#128202; The Hub in Numbers</h5>
+                <table class="table table-sm facts-table mb-0">
+                    <tr><th>States</th><td>{{ state_count }}</td></tr>
+                    <tr><th>Festivals</th><td>{{ festival_count }}</td></tr>
+                    <tr><th>Art, dance, music &amp; crafts</th><td>{{ culture_count }}</td></tr>
+                    <tr><th>Traditional dishes</th><td>{{ food_count }}</td></tr>
+                    <tr><th>Monuments</th><td>{{ monument_count }}</td></tr>
+                    <tr><th>Suggestions received</th><td>{{ suggestion_count }}</td></tr>
+                </table>
+            </div>
+            <div class="info-panel mb-4">
+                <h5>&#128247; Photo Credits</h5>
+                <p class="small mb-0">Photographs come from Wikimedia Commons contributors under free licences.
+                The photographer and licence are shown under each image, and the full list is in
+                <code>IMAGE_SOURCES.md</code> in the project folder.</p>
+            </div>
+            <div class="info-panel">
+                <h5>&#127891; Project Team</h5>
+                <p class="mb-1"><strong>Developed by:</strong> [Student Name]</p>
+                <p class="mb-1"><strong>Guide:</strong> [Faculty Guide Name]</p>
+                <p class="mb-0 small text-muted">B.Tech Computer Science and Engineering &middot; [College Name]</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

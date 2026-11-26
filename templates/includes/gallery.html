@@ -1,0 +1,18 @@
+{% load heritage_extras %}
+{% comment %}
+    "Related photographs" strip used on detail pages.
+    Needs: photos (a list of records that have an image), optional title.
+{% endcomment %}
+{% if photos %}
+<section class="mt-5 reveal">
+    <h3 class="sub-title">{{ title|default:"Related Photographs" }}</h3>
+    <div class="photo-gallery">
+        {% for photo in photos %}
+        <a class="gallery-item" href="{{ photo.get_absolute_url }}" title="{{ photo.name }}{% if photo.image_credit %} - {{ photo.image_credit }}{% endif %}">
+            <img src="{{ photo|photo_url }}" alt="{{ photo.name }}" loading="lazy" decoding="async">
+            <figcaption>{{ photo.name }}</figcaption>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

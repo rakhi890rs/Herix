@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb heritage-breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'art_list' %}">Art &amp; Dance</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'art_list' %}?category={{ item.category }}">{{ item.category }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ item.name }}</li>
+            </ol>
+        </nav>
+        <h1>{{ item.name }}</h1>
+        <p class="mb-0">{{ item.get_category_display }} &middot; {{ item.state.name|default:"Across India" }}</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            {% include 'includes/image.html' with obj=item css='img-fluid detail-img' loading='eager' %}
+            {% include 'includes/photo_credit.html' with obj=item %}
+            <div class="mb-4"></div>
+            <h3 class="sub-title">About {{ item.name }}</h3>
+            <p class="lead-text">{{ item.description|linebreaksbr }}</p>
+        </div>
+        <div class="col-lg-5">
+            <div class="info-panel mb-4 reveal">
+                <h5>&#127912; Quick Facts</h5>
+                <table class="table table-sm facts-table mb-0">
+                    <tr><th>Category</th><td>{{ item.get_category_display }}</td></tr>
+                    <tr><th>Origin</th>
+                        <td>{% if item.state %}<a href="{{ item.state.get_absolute_url }}">{{ item.state.name }}</a>{% else %}Across India{% endif %}</td></tr>
+                </table>
+            </div>
+            {% if related %}
+            <div class="info-panel reveal">
+                <h5>More in {{ item.category }}</h5>
+                <ul class="list-unstyled mb-0">
+                    {% for other in related %}
+                    <li class="mb-2"><a href="{{ other.get_absolute_url }}">{{ other.name }}</a>
+                        <span class="small text-muted">&middot; {{ other.state.name|default:"Across India" }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% include 'includes/gallery.html' with photos=photos %}
+
+    <div class="mt-5 d-flex flex-wrap gap-2">
+        <a href="{% url 'art_list' %}" class="btn btn-outline-maroon">&larr; Back to Art &amp; Dance</a>
+        <a href="{% url 'art_list' %}" class="btn btn-saffron">Explore more art &amp; dance &rarr;</a>
+        <a href="{% url 'india_map' %}" class="btn btn-maroon">&#128506; India Map</a>
+    </div>
+</div>
+{% endblock %}

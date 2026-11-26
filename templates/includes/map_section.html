@@ -1,0 +1,55 @@
+{% load static %}
+{% comment %}
+    Interactive India map + state list + information panel.
+    Used on the home page and on /map/. Needs: map_available, map_states.
+    The SVG itself is created by:  python manage.py fetch_heritage_assets
+{% endcomment %}
+<div class="row g-4" data-india-map data-api="{% url 'state_api' '__slug__' %}">
+    <div class="col-lg-7">
+        <div class="map-shell reveal">
+            <div class="map-toolbar">
+                <label for="map-search-{{ map_id|default:'main' }}" class="visually-hidden">Search a state</label>
+                <input id="map-search-{{ map_id|default:'main' }}" type="search" class="form-control form-control-sm"
+                       placeholder="Search a state or UT, press Enter" data-map-search autocomplete="off">
+                <button type="button" class="btn btn-sm btn-outline-maroon" data-map-reset>Reset</button>
+                <div class="map-legend ms-auto">
+                    <span><span class="legend-dot" style="background:#DCCFB3"></span>State</span>
+                    <span><span class="legend-dot" style="background:#CDBF9E"></span>Union Territory</span>
+                    <span><span class="legend-dot" style="background:var(--terracotta)"></span>Selected</span>
+                </div>
+            </div>
+
+            <div class="map-canvas">
+                {% if map_available %}
+                    {% include 'includes/india_map_svg.html' %}
+                    <div class="map-tooltip" aria-hidden="true"></div>
+                {% else %}
+                    <div class="map-missing">
+                        <p class="mb-1"><strong>The map shapes have not been downloaded yet.</strong></p>
+                        <p class="small mb-0">Run <code>python manage.py fetch_heritage_assets</code> once (internet needed).
+                        Meanwhile, choose a state from the list below.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <p class="info-label mt-3 mb-1">All {{ map_states|length }} states &amp; union territories</p>
+            <div class="state-list" role="list">
+                {% for st in map_states %}
+                <button type="button" role="listitem" class="state-pick {% if st.state_type == 'UT' %}is-ut{% endif %}"
+                        data-slug="{{ st.slug }}">{{ st.name }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <aside class="map-panel reveal reveal-right" data-map-panel aria-live="polite">
+            <div class="panel-empty">
+                <span class="big-icon" aria-hidden="true">&#128506;</span>
+                <h5>Select a state or union territory</h5>
+                <p class="small mb-0">Click the map, use the search box or pick a name from the list to see its capital,
+                    history, culture, festivals, food, monuments, art and photographs.</p>
+            </div>
+        </aside>
+    </div>
+</div>

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Search Heritage</h1>
+        {% if query %}<p>{{ total }} result{{ total|pluralize }} for "<strong>{{ query }}</strong>"</p>{% endif %}
+    </div>
+</section>
+
+<div class="container my-5">
+    <form method="get" action="{% url 'search' %}" class="row g-2 filter-bar mb-5">
+        <div class="col-md-10">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg" placeholder="Try: Kerala, dance, Diwali, Taj...">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-maroon btn-lg">Search</button>
+        </div>
+    </form>
+
+    {% if not query %}
+        <p class="text-center text-muted">Type something above to search states, festivals, art forms, food and monuments.</p>
+    {% elif total == 0 %}
+        <div class="text-center py-4">
+            <h5>No results found for "{{ query }}".</h5>
+            <p class="text-muted">Check the spelling or try a broader word.</p>
+        </div>
+    {% else %}
+
+        {% if results.states %}
+        <h4 class="sub-title">States</h4>
+        <ul class="list-group mb-4 result-list">
+            {% for state in results.states %}
+            <li class="list-group-item"><a href="{{ state.get_absolute_url }}">{{ state.name }}</a>
+                <span class="small text-muted">&ndash; {{ state.description|truncatewords:15 }}</span></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if results.festivals %}
+        <h4 class="sub-title">Festivals</h4>
+        <ul class="list-group mb-4 result-list">
+            {% for festival in results.festivals %}
+            <li class="list-group-item"><a href="{{ festival.get_absolute_url }}">{{ festival.name }}</a>
+                <span class="small text-muted">&ndash; {{ festival.region }}</span></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if results.cultural_items %}
+        <h4 class="sub-title">Art, Dance, Music &amp; Crafts</h4>
+        <ul class="list-group mb-4 result-list">
+            {% for item in results.cultural_items %}
+            <li class="list-group-item"><a href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+                <span class="badge badge-green ms-1">{{ item.category }}</span></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if results.foods %}
+        <h4 class="sub-title">Food</h4>
+        <ul class="list-group mb-4 result-list">
+            {% for food in results.foods %}
+            <li class="list-group-item"><a href="{{ food.get_absolute_url }}">{{ food.name }}</a>
+                <span class="small text-muted">&ndash; {{ food.origin }}</span></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if results.monuments %}
+        <h4 class="sub-title">Monuments</h4>
+        <ul class="list-group mb-4 result-list">
+            {% for monument in results.monuments %}
+            <li class="list-group-item"><a href="{{ monument.get_absolute_url }}">{{ monument.name }}</a>
+                <span class="small text-muted">&ndash; {{ monument.location }}</span></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ food.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb heritage-breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'food_list' %}">Food</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ food.name }}</li>
+            </ol>
+        </nav>
+        <h1>{{ food.name }}</h1>
+        <p class="mb-0">A traditional dish from {{ food.origin }}</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            {% include 'includes/image.html' with obj=food css='img-fluid detail-img' loading='eager' %}
+            {% include 'includes/photo_credit.html' with obj=food %}
+            <div class="mb-4"></div>
+            <h3 class="sub-title">About the Dish</h3>
+            <p class="lead-text">{{ food.description|linebreaksbr }}</p>
+        </div>
+        <div class="col-lg-5">
+            <div class="info-panel mb-4 reveal">
+                <h5>&#127835; Quick Facts</h5>
+                <table class="table table-sm facts-table mb-0">
+                    <tr><th>Origin</th>
+                        <td>{% if food.state %}<a href="{{ food.state.get_absolute_url }}">{{ food.state.name }}</a>{% else %}{{ food.origin }}{% endif %}</td></tr>
+                    <tr><th>Type</th>
+                        <td><span class="food-mark {% if food.is_vegetarian %}veg{% else %}nonveg{% endif %} me-1"></span>
+                            {{ food.is_vegetarian|yesno:"Vegetarian,Non-vegetarian" }}</td></tr>
+                </table>
+            </div>
+            {% if food.state %}
+            <div class="info-panel mb-4 reveal">
+                <h5>Other famous food of {{ food.state.name }}</h5>
+                {% for dish in food.state.food_list %}
+                <span class="chip chip-saffron">{{ dish }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if more %}
+            <div class="info-panel reveal">
+                <h5>Try These Too</h5>
+                <ul class="list-unstyled mb-0">
+                    {% for dish in more %}
+                    <li class="mb-2"><a href="{{ dish.get_absolute_url }}">{{ dish.name }}</a>
+                        <span class="small text-muted">&middot; {{ dish.origin }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% include 'includes/gallery.html' with photos=photos %}
+
+    <div class="mt-5 d-flex flex-wrap gap-2">
+        <a href="{% url 'food_list' %}" class="btn btn-outline-maroon">&larr; Back to all dishes</a>
+        <a href="{% url 'food_list' %}" class="btn btn-saffron">Explore more dishes &rarr;</a>
+        <a href="{% url 'india_map' %}" class="btn btn-maroon">&#128506; India Map</a>
+    </div>
+</div>
+{% endblock %}

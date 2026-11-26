@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Interactive India Map{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <h1>Interactive Map of India</h1>
+        <p>{{ state_total }} states and {{ ut_total }} union territories &ndash; click any of them to explore its heritage.</p>
+    </div>
+</section>
+
+<section class="section map-section pt-5">
+    <div class="container">
+        {% include 'includes/map_section.html' with map_id='page' %}
+
+        <div class="row g-4 mt-4">
+            <div class="col-md-4 reveal">
+                <div class="highlight-box">
+                    <h5>&#128433; Click or tap</h5>
+                    <p class="small mb-0">Select a region on the map. Tiny union territories such as Chandigarh, Delhi and Lakshadweep also have a round marker for easy tapping.</p>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="highlight-box">
+                    <h5>&#128269; Search</h5>
+                    <p class="small mb-0">Type a name in the search box and press Enter, or choose from the list of all states and union territories.</p>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="highlight-box">
+                    <h5>&#128279; Share a state</h5>
+                    <p class="small mb-0">The address bar changes to <code>/map/#state=kerala</code> when you pick a state, so you can share a link to it.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/india_map.js' %}"></script>{% endblock %}
